@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>圣诞树</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description"content="会互动的梦幻圣诞树：驯鹿、圣诞老人、许愿星光和手势控制">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<style>
+:root{--acc:#ffd98a;--acc2:#fff;--bg:#070b18}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:'Noto Serif SC','Songti SC','STSong','SimSun',Georgia,serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s ease .6s}
+body.started #hud{opacity:1}
+#hud button,#hud input,#hud a{pointer-events:auto}
+#tl{position:absolute;left:22px;top:18px}
+.eyebrow{font-size:11px;letter-spacing:.42em;color:var(--acc2);opacity:.85}
+h1{margin:4px 0 2px;font:italic 700 44px/1.1 'Playfair Display',Georgia,'Times New Roman',serif;background:linear-gradient(100deg,var(--acc),#fff 55%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 28px color-mix(in srgb,var(--acc) 45%,transparent)}
+.sub{font-size:12px;letter-spacing:.38em;color:rgba(255,255,255,.72)}
+#cd{margin-top:12px;display:flex;gap:6px;align-items:center;font-size:12px;flex-wrap:wrap}
+#cd i{font-style:normal;letter-spacing:.2em;color:rgba(255,255,255,.6);margin-right:2px}
+#cd span{padding:4px 8px;border-radius:7px;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#tr{position:absolute;right:18px;top:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+button{font:inherit;font-size:12px;letter-spacing:.14em;color:#fff;padding:8px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);background:rgba(10,12,30,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;transition:all .25s}
+button:hover{background:color-mix(in srgb,var(--acc) 28%,rgba(10,12,30,.4));box-shadow:0 0 18px color-mix(in srgb,var(--acc) 50%,transparent)}
+button:active{transform:scale(.96)}
+#bSanta{font-size:13px;padding:10px 16px;border-color:var(--acc);box-shadow:0 0 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+#sw{display:flex;gap:8px;margin-top:2px;padding-right:4px}
+#sw a{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);display:block;opacity:.7;transition:all .2s}
+#sw a:hover{opacity:1;transform:scale(1.15)}
+#sw a.cur{border-color:#fff;opacity:1;box-shadow:0 0 10px rgba(255,255,255,.7)}
+#bot{position:absolute;left:0;right:0;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px}
+#wish{display:flex;gap:8px;pointer-events:auto}
+#wishIn{width:min(58vw,260px);font:inherit;font-size:13px;letter-spacing:.1em;color:#fff;padding:9px 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);background:rgba(10,12,30,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);outline:none;-webkit-user-select:text;user-select:text}
+#wishIn::placeholder{color:rgba(255,255,255,.5)}
+#wishIn:focus{border-color:var(--acc);box-shadow:0 0 16px color-mix(in srgb,var(--acc) 40%,transparent)}
+#hint{font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.5);padding:7px 16px;border-radius:999px;background:rgba(10,14,30,.4);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;line-height:1.7}
+#toast{position:fixed;left:50%;top:11%;transform:translate(-50%,10px);padding:12px 26px;border-radius:999px;font-size:16px;letter-spacing:.16em;color:#fff;background:rgba(10,12,30,.5);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 0 30px color-mix(in srgb,var(--acc) 45%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:all .6s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#gpanel{position:absolute;left:18px;bottom:16px;width:200px;padding:10px;border-radius:16px;background:rgba(10,12,30,.5);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;pointer-events:auto}
+body.gesture-on #gpanel{display:block}
+#gtop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+#gstat{font-size:12px;letter-spacing:.08em;color:var(--acc)}
+#gfold{font-size:10px;padding:3px 9px;letter-spacing:.1em}
+#gvideo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;transform:scaleX(-1);background:#000;display:block}
+#gguide{list-style:none;margin:8px 0 0;padding:0;font-size:11px;line-height:1.85;color:rgba(255,255,255,.75);letter-spacing:.06em}
+#gpanel.fold #gvideo,#gpanel.fold #gguide{display:none}
+#gpanel.fold{width:auto}
+#gpanel.fold #gtop{margin:0}
+#hand{position:fixed;left:0;top:0;width:44px;height:44px;border-radius:50%;pointer-events:none;opacity:0;border:2px solid var(--acc);box-shadow:0 0 18px var(--acc),inset 0 0 12px var(--acc);transition:transform .08s linear,opacity .3s}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;background:radial-gradient(ellipse at center,rgba(0,0,0,.05),rgba(0,0,0,.5));transition:opacity 1.2s;text-align:center;padding:0 20px}
+#intro h1{font-size:clamp(44px,9vw,92px)}
+#intro p{margin:18px 0 0;font-size:14px;letter-spacing:.4em;color:rgba(255,255,255,.85);animation:br 2.4s ease-in-out infinite}
+@keyframes br{0%,100%{opacity:.45}50%{opacity:1}}
+body.started #intro{opacity:0;pointer-events:none}
+@media(max-width:700px){
+  h1{font-size:21px}#tl{left:14px;top:12px}#tr{right:10px;top:12px;gap:6px}
+  .eyebrow{font-size:9px;letter-spacing:.24em}.sub{font-size:10px;letter-spacing:.24em}
+  #intro .eyebrow{font-size:11px;letter-spacing:.42em}
+  #gpanel{left:10px;bottom:auto;top:150px;width:132px;padding:8px}
+  #gguide{font-size:10px;line-height:1.7}
+  body.gesture-on #bot #hint{display:none}
+  button{font-size:11px;padding:7px 11px}#bSanta{font-size:12px;padding:8px 12px}
+  #cd{font-size:11px;gap:4px}#cd span{padding:3px 6px}#cd i{width:100%}
+  #hint{font-size:10px;letter-spacing:.12em}#toast{font-size:14px;top:auto;bottom:150px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud">
+  <div id="tl">
+    <div class="eyebrow">✦ CHRISTMAS IS COMING</div>
+    <h1>Merry Christmas</h1>
+    <div class="sub" id="sub"></div>
+    <div id="cd"></div>
+  </div>
+  <div id="tr">
+    <button id="bSanta">🎅 召唤圣诞老人</button>
+    <button id="bMode">✦ 星光漂浮模式</button>
+    <button id="bMusic">♪ 音乐 开</button>
+    <button id="bGesture">✋ 手势控制</button>
+    <div id="sw"></div>
+  </div>
+  <div id="gpanel">
+    <div id="gtop"><span id="gstat">把手放到镜头前</span><button id="gfold">收起</button></div>
+    <video id="gvideo" playsinline muted></video>
+    <ul id="gguide">
+      <li>🖐 张开手掌 · 星光绽放</li>
+      <li>✊ 握拳 · 收回树形</li>
+      <li>↔ 手左右移动 · 旋转视角</li>
+      <li>☝ 伸出食指 · 指尖画星尘</li>
+      <li>👌 捏合再松开 · 放烟花</li>
+      <li>✌ 比耶 · 召唤圣诞老人</li>
+    </ul>
+  </div>
+  <div id="bot">
+    <div id="wish"><input id="wishIn" maxlength="12" placeholder="写下你的圣诞心愿" autocomplete="off"><button id="bWish">许愿</button></div>
+    <div id="hint">拖动旋转 · 滚轮缩放 · 按住让星光绽放 · 点一点星星、彩球、驯鹿、礼物和夜空</div>
+  </div>
+</div>
+<div id="hand"></div>
+<div id="toast"></div>
+<div id="intro">
+  <div class="eyebrow">✦ MERRY CHRISTMAS ✦</div>
+  <h1>Merry Christmas</h1>
+  <p>点击任意处 · 点亮圣诞树</p>
+</div>
+<script src="js/themes.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/gesture.js"></script>
+</body>
+</html>
