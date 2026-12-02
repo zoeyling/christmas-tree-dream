@@ -43,7 +43,7 @@ node tools/serve.mjs
 
 ## 发布更新
 
-项目托管在 GitHub，开启了 GitHub Pages，发布来源是 main 分支根目录。改完并自查通过后：
+项目托管在 https://github.com/zoeyling/christmas-tree-dream ，开启了 GitHub Pages，发布来源是 main 分支根目录，线上地址是 https://zoeyling.github.io/christmas-tree-dream/ 。新增配色后，把它的链接补进 `README.md` 的在线体验表格。改完并自查通过后：
 
 ```
 git add -A
